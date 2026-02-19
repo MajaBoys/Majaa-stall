@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAJA STALL - Fest Order</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --bg-alt: #1a1a1a;
+      --fg: #fafafa;
+      --muted: #888888;
+      --accent: #ff6b35;
+      --accent-glow: rgba(255, 107, 53, 0.4);
+      --card: #1f1f1f;
+      --border: #2a2a2a;
+      --success: #22c55e;
+      --gold: #ffd700;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--fg); min-height: 100vh; overflow-x: hidden; }
+    .font-display { font-family: 'Bangers', cursive; letter-spacing: 0.05em; }
+    .bg-pattern { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+    .bg-pattern::before { content: ''; position: absolute; inset: -50%; background: radial-gradient(circle at 20% 30%, var(--accent-glow) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(255, 200, 50, 0.2) 0%, transparent 40%); animation: bgMove 20s ease-in-out infinite; }
+    @keyframes bgMove { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 33% { transform: translate(2%, 2%) rotate(1deg); } 66% { transform: translate(-2%, 1%) rotate(-1deg); } }
+    .particle { position: absolute; width: 4px; height: 4px; background: var(--accent); border-radius: 50%; opacity: 0.6; animation: float 15s infinite ease-in-out; }
+    @keyframes float { 0%, 100% { transform: translateY(0) translateX(0); opacity: 0.6; } 50% { transform: translateY(-100px) translateX(30px); opacity: 0.2; } }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+    .item-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 40%, rgba(255, 107, 53, 0.05) 100%); opacity: 0; transition: opacity 0.3s; }
+    .item-card:hover::before { opacity: 1; }
+    .item-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 20px 40px -20px var(--accent-glow); }
+    .custom-checkbox { position: relative; width: 24px; height: 24px; cursor: pointer; flex-shrink: 0; z-index: 10; }
+    .custom-checkbox input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 12; }
+    .checkmark { position: absolute; inset: 0; border: 2px solid var(--border); border-radius: 6px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; z-index: 11; }
+    .checkmark svg { width: 14px; height: 14px; stroke: var(--fg); stroke-width: 3; opacity: 0; transform: scale(0); transition: all 0.2s; }
+    .custom-checkbox input:checked + .checkmark { background: var(--accent); border-color: var(--accent); }
+    .custom-checkbox input:checked + .checkmark svg { opacity: 1; transform: scale(1); }
+    .qty-controls { display: flex; align-items: center; gap: 12px; margin-top: 8px; opacity: 0; max-height: 0; overflow: hidden; transition: all 0.3s ease; }
+    .qty-controls.active { opacity: 1; max-height: 60px; margin-top: 12px; }
+    .qty-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-alt); color: var(--fg); font-weight: 600; font-size: 18px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; z-index: 10; position: relative; }
+    .qty-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #000; transform: scale(1.1); }
+    .form-input { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--fg); width: 100%; font-size: 16px; transition: all 0.2s; }
+    .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .form-input::placeholder { color: var(--muted); }
+    .form-input:disabled { background: #252525; color: var(--fg); opacity: 1; cursor: not-allowed; }
+    .submit-btn { background: linear-gradient(135deg, var(--accent) 0%, #ff8c5a 100%); color: #000; font-weight: 700; padding: 18px 32px; border-radius: 12px; border: none; cursor: pointer; font-size: 18px; transition: all 0.3s; position: relative; overflow: hidden; }
+    .submit-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #ff8c5a 0%, var(--accent) 100%); opacity: 0; transition: opacity 0.3s; }
+    .submit-btn:hover::before { opacity: 1; }
+    .submit-btn:hover { transform: scale(1.02); box-shadow: 0 10px 40px -10px var(--accent-glow); }
+    .submit-btn span { position: relative; z-index: 1; }
+    .total-display { background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 200, 50, 0.05) 100%); border: 1px solid var(--accent); border-radius: 16px; }
+    .payment-notice { background: rgba(34, 197, 94, 0.1); border: 1px solid var(--success); border-radius: 12px; }
+    .challenge-notice { background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 107, 53, 0.1) 100%); border: 1px solid var(--gold); border-radius: 16px; position: relative; overflow: hidden; }
+    .challenge-notice::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255, 215, 0, 0.1) 50%, transparent 60%); animation: shimmer 3s infinite; }
+    @keyframes shimmer { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
+    .fade-in { opacity: 0; transform: translateY(20px); animation: fadeIn 0.6s forwards; }
+    @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+    .stagger-1 { animation-delay: 0.1s; } .stagger-2 { animation-delay: 0.2s; } .stagger-3 { animation-delay: 0.3s; } .stagger-4 { animation-delay: 0.4s; } .stagger-5 { animation-delay: 0.5s; } .stagger-6 { animation-delay: 0.6s; }
+    @media (max-width: 640px) { .price-tag { font-size: 18px; } }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true">
+    <div class="particle" style="left: 10%; top: 20%; animation-delay: 0s;"></div>
+    <div class="particle" style="left: 30%; top: 60%; animation-delay: 2s;"></div>
+    <div class="particle" style="left: 50%; top: 40%; animation-delay: 4s;"></div>
+    <div class="particle" style="left: 70%; top: 80%; animation-delay: 6s;"></div>
+    <div class="particle" style="left: 90%; top: 30%; animation-delay: 8s;"></div>
+  </div>
+
+  <main class="relative z-10 min-h-screen py-8 px-4 md:px-8">
+    <div class="max-w-4xl mx-auto">
+      <header class="text-center mb-6 fade-in">
+        <h1 class="font-display text-5xl md:text-7xl text-white mb-3">MAJA <span class="text-[var(--accent)]">STALL</span></h1>
+        <p class="text-[var(--muted)] text-base md:text-lg mb-2">By Maja Boyz and Co</p>
+        <p class="text-[var(--fg)] text-lg md:text-xl max-w-lg mx-auto">Fresh flavors, fast service. Pre-order now and skip the queue!</p>
+      </header>
+
+      <section class="challenge-notice p-5 mb-8 fade-in stagger-1">
+        <div class="flex flex-col md:flex-row items-center justify-center gap-3 text-center md:text-left relative z-10">
+          <span class="text-2xl">🎰</span>
+          <p class="text-[var(--fg)] font-semibold text-base md:text-lg">Beat the <span class="text-[var(--gold)]">Boyzzz</span> at <span class="text-[var(--gold)]">Blackjack</span> or <span class="text-[var(--gold)]">Arm Wrestling</span> for a <span class="text-[var(--accent)]">MAJA SURPRISE!</span></p>
+          <span class="text-2xl">💪</span>
+        </div>
+      </section>
+
+      <!-- Updated Form Action to Formspree and removed _next hidden input -->
+      <form id="orderForm" action="https://formspree.io/f/mvzbqnda" method="POST">
+        <input type="hidden" name="_subject" value="New Order - Maja Stall!">
+        
+        <section class="schedule-card p-6 mb-8 fade-in stagger-2">
+          <h2 class="font-display text-2xl text-white mb-6">Your Details</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-[var(--muted)] mb-2" for="customerName">Your Name</label>
+              <input type="text" id="customerName" name="Customer Name" class="form-input" placeholder="Enter your name" required>
+            </div>
+            <div>
+              <label class="block text-sm text-[var(--muted)] mb-2" for="customerPhone">Phone Number</label>
+              <input type="tel" id="customerPhone" name="Phone Number" class="form-input" placeholder="Your contact number" required>
+            </div>
+          </div>
+        </section>
+
+        <section class="schedule-card p-6 mb-8 fade-in stagger-3">
+          <h2 class="font-display text-2xl text-white mb-6">Schedule Pickup</h2>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-[var(--muted)] mb-2" for="pickupDate">Date</label>
+              <input type="text" id="pickupDate" name="Pickup Date Display" class="form-input" value="19th February 2025" readonly disabled>
+              <input type="hidden" name="Pickup Date" value="19th February 2025">
+            </div>
+            <div>
+              <label class="block text-sm text-[var(--muted)] mb-2" for="pickupTime">Time</label>
+              <input type="time" id="pickupTime" name="Pickup Time" class="form-input" required>
+              <p class="text-xs text-[var(--muted)] mt-1">Select a slot at least 1 hour from now.</p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="block text-sm text-[var(--muted)] mb-2" for="specialNotes">Special Instructions (Optional)</label>
+            <textarea id="specialNotes" name="Special Instructions" class="form-input" rows="2" placeholder="Any allergies or special requests?"></textarea>
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <h2 class="font-display text-2xl text-white mb-6 fade-in stagger-4">Menu</h2>
+          <div id="menuContainer" class="space-y-4"></div>
+        </section>
+
+        <section class="total-display p-6 mb-6 fade-in stagger-5">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-lg text-[var(--muted)]">Subtotal</span>
+            <span id="subtotal" class="text-xl font-semibold">₹0</span>
+          </div>
+          <div class="h-px bg-[var(--border)] my-4"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xl font-semibold">Total Amount</span>
+            <span id="totalAmount" class="price-tag">₹0</span>
+          </div>
+          <input type="hidden" name="Total Amount" id="totalAmountInput" value="₹0">
+        </section>
+
+        <section class="payment-notice p-4 mb-8 fade-in stagger-5">
+          <div class="flex items-center gap-3">
+            <svg class="w-6 h-6 text-[var(--success)] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <p class="text-[var(--fg)] font-medium">Payment will be collected at pickup. No advance payment required.</p>
+          </div>
+        </section>
+
+        <div class="fade-in stagger-6">
+          <button type="submit" class="submit-btn w-full" id="submitBtn"><span>Place Order</span></button>
+          <p class="text-center text-[var(--muted)] text-sm mt-4">You'll receive a confirmation shortly</p>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const menuItems = [
+      { id: 1, name: "Mint Lime (Regular)", description: "Refreshing mint and lime cooler", price: 49, category: "Beverages" },
+      { id: 2, name: "Mint Lime (Large)", description: "Refreshing mint and lime cooler - large serving", price: 65, category: "Beverages" },
+      { id: 3, name: "Passion Fruit Soda (Regular)", description: "Tangy passion fruit soda", price: 30, category: "Beverages" },
+      { id: 4, name: "Passion Fruit Soda (Large)", description: "Tangy passion fruit soda - large serving", price: 50, category: "Beverages" },
+      { id: 5, name: "Peri Peri Noodles", description: "Spicy peri peri noodles - serves 1", price: 67.67, category: "Food" }
+    ];
+    const orderState = {};
+    menuItems.forEach(item => { orderState[item.id] = { selected: false, quantity: 1 }; });
+    function renderMenu() {
+      const container = document.getElementById('menuContainer');
+      const categories = [...new Set(menuItems.map(item => item.category))];
+      let html = '';
+      categories.forEach(category => {
+        const categoryItems = menuItems.filter(item => item.category === category);
+        html += `<div class="mb-6"><h3 class="text-[var(--muted)] text-sm font-semibold uppercase tracking-wider mb-4">${category}</h3><div class="grid gap-4">`;
+        categoryItems.forEach(item => {
+          html += `
+            <div class="item-card p-4 md:p-5" data-item-id="${item.id}">
+              <div class="flex items-start gap-4">
+                <label class="custom-checkbox" aria-label="Select ${item.name}">
+                  <input type="checkbox" id="item-${item.id}" onchange="toggleItem(${item.id})">
+                  <span class="checkmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                </label>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
+                    <h4 class="font-semibold text-lg text-white">${item.name}</h4>
+                    <span class="price-tag">₹${item.price}</span>
+                  </div>
+                  <p class="text-[var(--muted)] text-sm">${item.description}</p>
+                  <div class="qty-controls" id="qty-${item.id}">
+                    <button type="button" class="qty-btn" onclick="updateQuantity(${item.id}, -1)" aria-label="Decrease quantity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+                    <span class="font-semibold text-lg w-8 text-center select-none" id="qty-display-${item.id}">1</span>
+                    <button type="button" class="qty-btn" onclick="updateQuantity(${item.id}, 1)" aria-label="Increase quantity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+                    <input type="hidden" name="Item: ${item.name}" id="input-${item.id}" value="">
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        });
+        html += `</div></div>`;
+      });
+      container.innerHTML = html;
+    }
+    function toggleItem(id) {
+      const qtyControls = document.getElementById(`qty-${id}`);
+      const checkbox = document.getElementById(`item-${id}`);
+      orderState[id].selected = checkbox.checked;
+      if (checkbox.checked) { qtyControls.classList.add('active'); } else { qtyControls.classList.remove('active'); orderState[id].quantity = 1; document.getElementById(`qty-display-${id}`).textContent = '1'; }
+      updateTotal(); updateHiddenInput(id);
+    }
+    function updateQuantity(id, delta) {
+      const current = orderState[id].quantity;
+      const newQty = Math.max(1, Math.min(10, current + delta));
+      orderState[id].quantity = newQty;
+      document.getElementById(`qty-display-${id}`).textContent = newQty;
+      updateTotal(); updateHiddenInput(id);
+    }
+    function updateHiddenInput(id) {
+      const item = menuItems.find(i => i.id === id);
+      const input = document.getElementById(`input-${id}`);
+      if (orderState[id].selected) { input.value = `${orderState[id].quantity} x ₹${item.price} = ₹${(orderState[id].quantity * item.price).toFixed(2)}`; } else { input.value = ''; }
+    }
+    function updateTotal() {
+      let total = 0;
+      menuItems.forEach(item => { if (orderState[item.id].selected) total += item.price * orderState[item.id].quantity; });
+      const displayTotal = total % 1 === 0 ? `₹${total}` : `₹${total.toFixed(2)}`;
+      document.getElementById('subtotal').textContent = displayTotal;
+      document.getElementById('totalAmount').textContent = displayTotal;
+      document.getElementById('totalAmountInput').value = displayTotal;
+    }
+    function setStrictTimeLock() {
+      const timeInput = document.getElementById('pickupTime');
+      const now = new Date();
+      const minTime = new Date(now.getTime() + (60 * 60 * 1000));
+      const hours = String(minTime.getHours()).padStart(2, '0');
+      const minutes = String(minTime.getMinutes()).padStart(2, '0');
+      const minTimeStr = `${hours}:${minutes}`;
+      timeInput.min = minTimeStr;
+      timeInput.value = minTimeStr;
+    }
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+      if (!Object.values(orderState).some(item => item.selected)) { e.preventDefault(); alert('Please select at least one item.'); return; }
+    });
+    document.addEventListener('DOMContentLoaded', function() { renderMenu(); setStrictTimeLock(); });
+  </script>
+</body>
+</html>
